@@ -59,3 +59,9 @@ nav-no-uploads = 尚未上传
 nav-open-folder = 打开文件夹
 nav-offline-downloads = 保存在此计算机上的歌曲。他们根据自己的文件进行游戏，因此可以离线工作且无需登录。
 nav-no-downloads = 尚未下载。从其菜单下载歌曲，或从其页面下载整个专辑或播放列表。
+
+nav-all-downloads = 全部下载
+nav-kept-playlists = 保留的播放列表
+nav-more-releases = 更多发行
+nav-offline-track-missing = 文件不可用
+nav-resize-sidebar = 调整侧边栏大小

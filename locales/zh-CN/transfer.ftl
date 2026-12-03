@@ -123,3 +123,35 @@ transfer-progress-searching = 已搜索
 transfer-reviewing-doubtful = 检查可疑的
 transfer-review-picked = 已选
 transfer-review-kept = 保留
+
+transfer-checking-liked = 正在检查喜欢的音乐
+transfer-error-account-changed = 已停止：YouTube Music 账号或频道已更改
+transfer-error-add = 将歌曲添加到播放列表失败
+transfer-error-create = 创建播放列表失败
+transfer-error-expired = 您的 Spotify 登录已过期。请重新登录 Spotify
+transfer-error-library-sign-in = Spotify 未返回您的音乐库；请重新登录 Spotify
+transfer-error-like = 点赞歌曲失败
+transfer-error-liked-sign-in = Spotify 未返回喜欢的歌曲；请重新登录 Spotify
+transfer-error-liked-signed-out = 登录 Spotify 以复制您喜欢的歌曲
+transfer-error-no-songs = 该 Spotify 播放列表没有歌曲
+transfer-error-none-found = 在 YouTube Music 上未找到任何歌曲
+transfer-error-not-answering = 点赞歌曲失败：YouTube Music 已停止响应
+transfer-error-not-playlist-link = 这不是播放列表链接
+transfer-error-not-searched =
+    { $count ->
+        [one] { $count } 首歌曲无法搜索（无连接，或 YouTube Music 正在限制请求）
+       *[other] { $count } 首歌曲无法搜索（无连接，或 YouTube Music 正在限制请求）
+    }
+transfer-error-not-spotify-link = 这不是 open.spotify.com 链接
+transfer-error-not-spotify-playlist = 这不是 Spotify 播放列表链接
+transfer-error-playlist-not-found = Spotify 找不到该播放列表。如果它是私密的，请先登录 Spotify
+transfer-error-progress-saved = { $error }。进度已保存；重试即可从停止处继续。
+transfer-error-read-library = 无法读取您的 Spotify 音乐库：{ $error }
+transfer-error-read-liked = 读取您喜欢的音乐失败
+transfer-error-save-sign-in = 无法保存 Spotify 登录信息：{ $error }
+transfer-error-signed-out = YouTube Music 已将您退出；请重新登录后重试
+transfer-liked-songs = 喜欢的歌曲
+transfer-step-new-playlist = 新的 YouTube Music 播放列表
+transfer-step-what = 要复制什么
+transfer-step-where = 它们要去哪里？
+transfer-waiting-for-likes = 正在等待应用中正在进行的点赞更改完成

@@ -58,3 +58,9 @@ jam-queue-limit = 您的队列已满 ({ $count })。播放一首歌曲后添加�
 jam-explicit-skipped = 已添加跳过一首露骨歌曲 { $name }
 jam-guest-added = { $name } 添加了“{ $title }”
 jam-guest-queued-next = { $name } 接下来排队“{ $title }”
+
+jam-order-added = 按添加顺序
+jam-order-added-desc = 歌曲保持原有顺序，新歌曲按以往方式加入。
+jam-order-by-listener = 按听众轮流
+jam-order-by-listener-desc = 每位听众的歌曲轮流播放，每人一首。新歌曲在添加时加入轮播。
+jam-shuffle-once = 随机打乱一次

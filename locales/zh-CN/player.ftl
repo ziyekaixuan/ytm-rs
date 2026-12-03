@@ -3,7 +3,6 @@
 # For screen readers, on the time beside the progress line ("0:36 / 1:27"), which a
 # click switches to the time left ("-0:51 / 1:27") and back. { $time } is the time as shown.
 player-time-show-left = { $time }。显示剩余时间
-player-time-show-length = { $time }。显示歌曲长度
 
 # From the interface-wide catalog (#228).
 player-full-screen = 全屏
@@ -57,7 +56,25 @@ player-play-next = 播放下一个
 player-start-radio = 开始广播
 player-go-to-album = 前往相册
 player-go-to-artist = 前往艺术家
-player-sleep-timer = 睡眠定时器
+
+player-time-show-length = { $time }。显示歌曲时长
+player-sleep-timer = 睡眠定时
 player-sleep-off = 关闭
 player-sleep-minutes = { $minutes } 分钟
 player-sleep-song-end = 歌曲结束时
+
+player-loading-related = 正在加载相关音乐…
+player-lyrics-original-retimed = 按原曲对齐时间
+player-lyrics-written-by = 作者：{ $name }
+player-lyrics-written-by-several = 作者：{ $names } 和 { $last }
+player-no-related = 这首歌没有相关音乐
+player-pitch-semitones =
+    { $count ->
+        [one] { $pitch } 个半音
+       *[other] { $pitch } 个半音
+    }
+player-related = 相关
+player-related-load-failed = 无法加载相关音乐
+player-reverb-amount = 混响 { $percent }%
+player-song-explicit = { $title }，含露骨内容
+player-speed-pitch-details = { $name } · { $details }

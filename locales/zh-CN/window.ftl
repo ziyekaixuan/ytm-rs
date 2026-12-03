@@ -40,7 +40,6 @@ window-notes-status = 您正在使用 { $version }。 { $step }
 window-package-instructions = 下载新软件包并使用 sudo pacman -U 进行安装。
 window-package-download = 下载新的 .deb 并打开它以覆盖此版本。
 window-package-appimage = 下载新的 AppImage，用它替换这一个。
-window-package-flatpak = 此版本通过 Flatpak 更新：运行 flatpak update，或到软件商店查看。
 window-keyboard-volume-up = 音量调高
 window-keyboard-volume-down = 音量调低
 widget-pin-playlist = 固定播放列表
@@ -51,3 +50,12 @@ palette-actions = 行动
 palette-title = 命令面板
 palette-search = 搜索页面、设置、播放列表和操作
 palette-search-for = 搜索“{ $query }”
+
+window-package-flatpak = 此副本通过 Flatpak 更新：运行 flatpak update，或查看软件商店。
+
+window-more-changes =
+    { $count ->
+        [one] + { $count } 处更多更改
+       *[other] + { $count } 处更多更改
+    }
+window-package-rpm = 下载新的 .rpm 并覆盖安装：在 Fedora 上用 sudo dnf install，或在 openSUSE 上用 sudo zypper install --oldpackage --allow-unsigned-rpm。

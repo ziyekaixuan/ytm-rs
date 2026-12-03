@@ -48,3 +48,10 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = 仍然添加
 dialog-skip-duplicates = 跳过重复
+
+dialog-change-picture = 更换图片
+dialog-credits-failed = 无法加载制作信息。
+dialog-no-credits = YouTube Music 没有这首的制作信息。只有歌曲有，视频没有。
+dialog-picture = 图片
+dialog-remove-picture = 移除
+dialog-search-playlists = 搜索您的播放列表

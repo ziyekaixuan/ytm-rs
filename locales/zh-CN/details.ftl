@@ -32,3 +32,8 @@ backend-channel-not-saved = 无法保存频道选择
 status-another-channel = 另一个频道
 audio-no-device = 没有音频输出设备
 audio-seek-failed = 跳转失败：{ $error }
+
+backend-http-status = YouTube Music 返回了 HTTP { $status }
+backend-http-status-message = YouTube Music 返回了 HTTP { $status }：{ $message }
+backend-proxy-region = YouTube Music 在您的代理接入地区不可用。换一个代理或服务器试试（设置 › 网络）
+backend-signed-out = YouTube Music 已退出此登录会话；请重新登录
