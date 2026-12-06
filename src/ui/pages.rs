@@ -251,7 +251,10 @@ fn song_grid(ui: &mut Ui, rows_ctx: &Rows, liked: &HashSet<String>, acts: &mut V
     let g = arrive::group(ui, id);
     let (l, r) = arrive::item(ui, g, 0, 10.0, |ui| shelf_header(ui, title, strap, None, Some(shelf_arrows(ui, id, more))));
     let nudge = r as i32 - l as i32;
-    let col_w = (ui.available_width() / 2.6).clamp(300.0, 420.0);
+    // Columns of about 360 that fill the width exactly, as the shelf shows whole ones only.
+    let avail = ui.available_width();
+    let cols = ((avail + 16.0) / (360.0 + 16.0)).round().max(1.0);
+    let col_w = ((avail + 16.0) / cols - 16.0).max(1.0);
     let tracks: Vec<&Track> = tracks.iter().filter(|t| rows_ctx.shows(t)).collect();
     let mut picked = None;
     let (_, reached_end) = h_scroll(ui, id, nudge, tracks.len().div_ceil(rows.max(1)), col_w, 16.0, |ui| {
@@ -3685,9 +3688,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
         }
         divider(ui);
         let busy = app.listenbrainz_busy.load(Ordering::Relaxed);
-        let desc = match &app.listenbrainz_user {
-            Some(name) => tr!("settings-listenbrainz-connected", name = name.as_str()),
-            None => tr!("settings-listenbrainz-desc").to_owned(),
+        let desc = match (&app.listenbrainz_user, crate::listenbrainz::server_host()) {
+            (Some(name), Some(server)) => tr!("settings-listenbrainz-connected-server", name = name.as_str(), server = server),
+            (Some(name), None) => tr!("settings-listenbrainz-connected", name = name.as_str()),
+            (None, _) => tr!("settings-listenbrainz-desc").to_owned(),
         };
         let (mut connect, mut disconnect) = (false, false);
         let typed = !app.listenbrainz_token.trim().is_empty();
@@ -3707,6 +3711,10 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
             ui.horizontal(|ui| {
                 ui.hyperlink_to(widgets::ui_text(tr!("settings-listenbrainz-token-link"), theme::regular(12.5), if theme::light() { Color32::from_rgb(0, 102, 204) } else { Color32::from_rgb(62, 166, 255) }), "https://listenbrainz.org/settings/");
             });
+
+            ui.add_space(12.0);
+            let resp = super::text_field(ui, tr!("settings-listenbrainz-server"), &mut app.listenbrainz_server, false, tr!("settings-listenbrainz-server-hint"));
+            connect |= typed && !busy && resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             ui.add_space(12.0);
         }
         if connect {

@@ -139,13 +139,6 @@ fn page_mode(look: &crate::preset::Preset) -> crate::preset::BgMode {
     }
 }
 
-/// Whether the pages' background moves while music plays (static themes need no frames).
-pub fn pages_bg_moves(look: &crate::preset::Preset) -> bool {
-    use crate::preset::BgMode;
-    let b = &look.background;
-    matches!(page_mode(look), BgMode::Kawarp | BgMode::CoverFullbleed) && b.speed > 0.0 && b.intensity > 0.0
-}
-
 /// Range and step of Settings › Appearance › Background speed and brightness, as
 /// multiples of the theme's own (1: the theme's).
 pub const BG_SPEED: (f32, f32, f32) = (0.25, 3.0, 0.25);
@@ -202,8 +195,17 @@ pub fn base_color(app: &App) -> Color32 {
     }
 }
 
-/// The docked or floating player bar's fill at `alpha`.
-pub fn bar_fill(look: &crate::preset::Preset, alpha: f32) -> Color32 {
+/// The page's colour when it's a flat one (the listener's, or a theme file's): the top and
+/// player bars then take it, instead of their own dark or white.
+pub fn flat_bar_color(app: &App) -> Option<Color32> {
+    (app.flat_bg || theme::file_background().is_some()).then(|| base_color(app))
+}
+
+/// The docked or floating player bar's fill at `alpha`; `flat`: the page's colour, if flat.
+pub fn bar_fill(flat: Option<Color32>, look: &crate::preset::Preset, alpha: f32) -> Color32 {
+    if let Some(c) = flat {
+        return c;
+    }
     match crate::preset::hex(&look.chrome.bar_color).filter(|_| !theme::light()) {
         Some(c) => theme::with_alpha(c, alpha),
         None => theme::panel(alpha),
@@ -712,6 +714,11 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
     let bars = if t > 0.0 { egui::scroll_area::ScrollBarVisibility::AlwaysHidden } else { egui::scroll_area::ScrollBarVisibility::VisibleWhenNeeded };
     ui.allocate_ui(vec2(ui.available_width(), list_h), |ui| {
         if !app.logged_in {
+            // The Library page asks itself (all but Downloads, which needs no account): two
+            // prompts side by side would be one too many.
+            if matches!(&p, Page::Library(tab) if *tab != LibTab::Downloads) {
+                return;
+            }
             // In a low window it scrolls, as the playlists do, rather than run under Settings: no
             // taller than the room left (a scroll area is 64 pt at least, unless told otherwise).
             // The note and the rail's icon scroll apart: the note's offset would clip the icon.
@@ -1079,8 +1086,10 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
     let tb = &app.look().app.top_bar;
     let search_h = app.look().app.search_look.height;
     // What the theme puts behind the row, under its widgets.
-    let glass = app.look().app.glass.top_bar.filter(|_| !theme::light());
+    let flat = flat_bar_color(app);
+    let glass = app.look().app.glass.top_bar.filter(|_| !theme::light() && flat.is_none());
     if tb.capsule_px.is_none() && (tb.band.is_some() || glass.is_some()) && !theme::light() {
+        let shade = |a: f32| flat.map_or_else(|| theme::shade(a), |c| theme::with_alpha(c, a));
         let r = ui.max_rect();
         let screen = ui.ctx().content_rect();
         let [a, px] = tb.band.unwrap_or([0.0, search_h + 34.0]);
@@ -1105,14 +1114,14 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
             // only the one fade to see.
             let s = MIN_BAND_SHADE * scrolled - a * on;
             if s > 0.0 {
-                fade_out_down(ui.painter(), frosted, fade, theme::shade(s));
+                fade_out_down(ui.painter(), frosted, fade, shade(s));
             }
             if a > 0.0 {
-                let top = crate::preset::hex(&tb.band_color).map_or(theme::shade(a * on), |c| theme::with_alpha(c, a * on));
+                let top = crate::preset::hex(&tb.band_color).filter(|_| flat.is_none()).map_or(shade(a * on), |c| theme::with_alpha(c, a * on));
                 fade_out_down(ui.painter(), frosted, fade, top);
             }
         } else if a > 0.0 {
-            let top = crate::preset::hex(&tb.band_color).map_or(theme::shade(a * on), |c| theme::with_alpha(c, a * on));
+            let top = crate::preset::hex(&tb.band_color).filter(|_| flat.is_none()).map_or(shade(a * on), |c| theme::with_alpha(c, a * on));
             smooth_vgradient(ui.painter(), band, top, Color32::TRANSPARENT);
         }
     }
@@ -1123,7 +1132,7 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
         let w = box_right.map_or(r.width().min(max), |x| (x + 16.0 - r.left()).min(r.width()).min(max));
         let pill = Rect::from_min_size(r.min - vec2(10.0, 6.0), vec2(w + 4.0, search_h + 12.0));
         // Dark glass on dark pages, light on light ones, so the box in it stays readable.
-        let fill = if theme::light() { theme::with_alpha(Color32::WHITE, tb.capsule[0]) } else { theme::shade(tb.capsule[0]) };
+        let fill = if let Some(c) = flat { c } else if theme::light() { theme::with_alpha(Color32::WHITE, tb.capsule[0]) } else { theme::shade(tb.capsule[0]) };
         if let Some(g) = glass {
             ui.interact(pill, ui.scope_id().with("capsule-back"), Sense::click());
             super::titlebar::drag_area(ui, pill, "capsule-back");
@@ -1696,12 +1705,13 @@ pub fn floating_bar(app: &mut App, ui: &mut Ui, slot: Rect, now: f64) {
     let [sy, sb, sa] = look.chrome.bar_shadow.unwrap_or([0.0, 24.0, 0.45]);
     widgets::soft_shadow(ui, r.translate(vec2(0.0, sy)), radius, sb, sa);
     let bar_alpha = look.app.bar_alpha.clamp(0.0, 1.0);
-    let glass = look.app.glass.bar.filter(|_| crate::shader::glass_ready() && !theme::light());
+    let flat = flat_bar_color(app);
+    let glass = look.app.glass.bar.filter(|_| crate::shader::glass_ready() && !theme::light() && flat.is_none());
     if let Some(g) = glass {
         crate::shader::frost(ui.painter(), r, crate::shader::Frost { look: g, radius, opacity: 1.0, fade: 0.0 });
     }
     // With no real blur: the art's colour through it, what a blur of the page would show.
-    let fill = if glass.is_some() { bar_fill(look, bar_alpha) } else { bar_fill(look, (bar_alpha + 0.07).min(1.0)) };
+    let fill = if glass.is_some() { bar_fill(flat, look, bar_alpha) } else { bar_fill(flat, look, (bar_alpha + 0.07).min(1.0)) };
     let fill = match look.chrome.bar_np_alpha.filter(|_| app.np_open) {
         Some(a) => theme::shade(a),
         None => fill,
@@ -2232,7 +2242,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
             clip.galley(byline_area.min + vec2(cycle - shift, 0.0), g, byline_color);
             if chrome.marquee_fade > 0.0 {
                 // The bar's own colour over each end, so it fades rather than cuts.
-                let edge = bar_fill(look, 1.0);
+                let edge = bar_fill(flat_bar_color(app), look, 1.0);
                 let f = chrome.marquee_fade.min(w / 3.0);
                 hgradient(&clip, Rect::from_min_size(byline_area.min, vec2(f, byline_area.height())), edge, Color32::TRANSPARENT);
                 hgradient(&clip, Rect::from_min_max(pos2(byline_area.right() - f, byline_area.top()), byline_area.max), Color32::TRANSPARENT, edge);
@@ -2326,7 +2336,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         ui.data_mut(|d| d.insert_temp(row_id, row.clone()));
         let remove = row.filter(|r| app.own_row(r).is_some()).map(widgets::PlaylistRemove::Queued);
         for r in &menu_on {
-            widgets::context_popup(r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| widgets::song_menu(ui, t, None, liked, remove.as_ref(), &mut app.actions));
+            widgets::context_popup(r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| widgets::song_menu(ui, t, None, liked, remove.as_ref(), None, &mut app.actions));
         }
         let lresp = ui.interact(lr, ui.scope_id().with(("like", &t.id, app.generation)), Sense::click());
         let like_name = if liked { crate::tr!("ui-unlike") } else { crate::tr!("ui-like") };
@@ -2362,7 +2372,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         if !chrome.like_on_hover || on_song || ui.data(|d| d.get_temp::<bool>(open_id).unwrap_or(false)) {
             let more = widgets::more_button(ui, kr, kid, crate::tr!("ui-song-options")).on_hover_text(crate::tr!("ui-song-options"));
             // Up from the bar: below it is the window's edge.
-            widgets::menu_popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).align(egui::RectAlign::TOP_START).show(|ui| widgets::song_menu(ui, t, None, liked, remove.as_ref(), &mut app.actions));
+            widgets::menu_popup(&more).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).align(egui::RectAlign::TOP_START).show(|ui| widgets::song_menu(ui, t, None, liked, remove.as_ref(), None, &mut app.actions));
             let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&more));
             ui.data_mut(|d| d.insert_temp(open_id, open));
         }
@@ -2572,7 +2582,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         // Scrolling over the icon still sets the volume.
         let scroll = if mresp.hovered() { super::autoscroll::wheel_y(ui) } else { 0.0 };
         if scroll != 0.0 {
-            app.audio.set_volume((vol + scroll / 600.0).clamp(0.0, 1.0));
+            app.audio.set_volume((vol + scroll * super::volume_wheel::PER_PX).clamp(0.0, 1.0));
         }
     }
     if mresp.clicked() {
@@ -2629,7 +2639,7 @@ pub(super) fn volume_slider(app: &mut App, ui: &mut Ui, slider: Rect, salt: &str
     if vresp.hovered() {
         let scroll = super::autoscroll::wheel_y(ui);
         if scroll != 0.0 {
-            app.audio.set_volume((vol + scroll / 600.0).clamp(0.0, 1.0));
+            app.audio.set_volume((vol + scroll * super::volume_wheel::PER_PX).clamp(0.0, 1.0));
         }
     }
     if vh > 0.0 {
@@ -2683,6 +2693,12 @@ pub fn queue_resize_handle(app: &mut App, ctx: &egui::Context, panel: Rect, room
 }
 
 pub fn queue_drawer(app: &mut App, ui: &mut Ui) {
+    // Below the window buttons when they're over the drawer's top, not beside them: its
+    // Close next to the window's own was easy to mix up.
+    let top = ui.cursor().min.y;
+    if let Some(b) = super::titlebar::buttons_rect(ui.ctx()).filter(|b| b.left() < ui.max_rect().right() && b.bottom() > top) {
+        ui.add_space(b.bottom() + 8.0 - top);
+    }
     let q = &app.look().app;
     // The card is dark in light mode too: what's on it stays white.
     let mut white_on_card = false;
@@ -2697,8 +2713,6 @@ pub fn queue_drawer(app: &mut App, ui: &mut Ui) {
     }
     ui.horizontal(|ui| {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            // Left of the window buttons, which sit over the drawer's top right.
-            ui.add_space(super::titlebar::right_gap(ui.ctx(), ui.max_rect(), 0.0));
             let close = if white_on_card {
                 let (r, resp) = ui.allocate_exact_size(Vec2::splat(32.0), Sense::click());
                 let resp = named(resp, crate::tr!("ui-close-queue")).on_hover_text(crate::tr!("ui-close-queue")).on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -2922,6 +2936,15 @@ pub fn toast(app: &mut App, ctx: &egui::Context, now: f64) {
 #[cfg(test)]
 mod tests {
     use super::{BG_BRIGHTNESS, BG_SPEED, QUEUE_W, autoplay_toggle, load_anim_speed, load_factor, fitted_sidebar_w, load_queue_w, logo_in_bar, parse_sidebar_w, save_anim_speed, search_box_layout, tempo_parts};
+
+    /// The bars take a flat page colour, and are unchanged without one.
+    #[test]
+    fn bars_follow_a_flat_background() {
+        let look = &crate::preset::all()[0];
+        let c = egui::Color32::from_rgb(10, 80, 120);
+        assert_eq!(super::bar_fill(Some(c), look, 0.5), c);
+        assert_ne!(super::bar_fill(None, look, 1.0), c);
+    }
 
     #[test]
     fn tempo_tooltip_only_lists_changes_from_normal() {

@@ -1189,7 +1189,7 @@ fn cover_player(app: &mut App, ui: &mut Ui, track: &crate::model::Track, art: Re
     if vresp.hovered() || mute.hovered() {
         let scroll = super::autoscroll::wheel_y(ui);
         if scroll != 0.0 {
-            app.audio.set_volume((app.audio.volume() + scroll / 600.0).clamp(0.0, 1.0));
+            app.audio.set_volume((app.audio.volume() + scroll * super::volume_wheel::PER_PX).clamp(0.0, 1.0));
         }
     }
 }
@@ -2404,7 +2404,7 @@ fn options_menu(app: &mut App, ui: &mut Ui, track: &crate::model::Track, lyrics:
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered() || open, 0.12);
     if compact {
         super::titlebar::notch_highlight(ui, rect, h, resp.is_pointer_button_down_on() || open);
-        widgets::focus_ring(ui, &resp, rect, 7.0);
+        widgets::focus_ring(ui, &resp, rect, super::titlebar::button_radius());
     } else {
         ui.painter().circle_filled(rect.center(), 17.0, theme::glass(0.09 + 0.07 * h));
     }
@@ -2430,7 +2430,7 @@ fn options_menu(app: &mut App, ui: &mut Ui, track: &crate::model::Track, lyrics:
             sleep_row(app, ui);
             menu_divider(ui);
         }
-        widgets::song_actions_rest(ui, track, None, &mut app.actions);
+        widgets::song_actions_rest(ui, track, None, None, &mut app.actions);
     });
     open
 }
