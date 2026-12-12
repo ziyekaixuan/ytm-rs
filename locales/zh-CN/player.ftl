@@ -3,9 +3,9 @@
 # For screen readers, on the time beside the progress line ("0:36 / 1:27"), which a
 # click switches to the time left ("-0:51 / 1:27") and back. { $time } is the time as shown.
 player-time-show-left = { $time }。显示剩余时间
-player-time-show-length = { $time }。显示歌曲长度
+player-time-show-length = { $time }。显示歌曲时长
 # For screen readers, a song marked E: { $title } is its title.
-player-song-explicit = { $title }，儿童不宜
+player-song-explicit = { $title }，含露骨内容
 
 # From the interface-wide catalog (#228).
 player-full-screen = 全屏
@@ -15,9 +15,9 @@ player-with-shortcut = { $action }（{ $key }）
 player-fit-video = 适合屏幕
 player-fill-video = 填满屏幕
 player-comments = 评论
-player-related = 相关推荐
-player-loading-related = 正在加载相关推荐…
-player-no-related = 此歌曲没有相关推荐
+player-related = 相关
+player-loading-related = 正在加载相关音乐…
+player-no-related = 这首歌没有相关音乐
 player-related-load-failed = 无法加载相关音乐
 player-no-lyrics = 这首歌没有歌词
 player-video-lyrics = 歌词与歌曲同步：切换到歌曲
@@ -36,13 +36,13 @@ player-sync-none = 未同步
 player-lyrics-source = 歌词来源
 player-only-lyrics-source = 歌词来源·仅找到一首
 player-lyrics-source-name = 歌词来源：{ $name }
-player-lyrics-original-retimed = 按原曲重新对时
+player-lyrics-original-retimed = 按原曲对齐时间
 player-lyrics-from-unison = 来自 Unison 的歌词
 player-lyrics-submitted-by = 由 { $name } 提交
 # Under the lyrics, who wrote the song.
-player-lyrics-written-by = 作词：{ $name }
+player-lyrics-written-by = 作者：{ $name }
 # { $names } is all but the last of them, between commas.
-player-lyrics-written-by-several = 作词：{ $names } 和 { $last }
+player-lyrics-written-by-several = 作者：{ $names } 和 { $last }
 player-timing = 时机
 player-lyrics-later = 稍后歌词（+0.1 秒）
 player-lyrics-earlier = 较早的歌词（−0.1 秒）
@@ -54,7 +54,11 @@ player-more = 更多
 player-less = 少
 player-volume-level = 体积{ $percent }%
 player-speed-pitch-details = { $name } · { $details }
-player-pitch-semitones = { $pitch } 个半音
+player-pitch-semitones =
+    { $count ->
+        [one] { $pitch } 个半音
+       *[other] { $pitch } 个半音
+    }
 player-reverb-amount = 混响 { $percent }%
 player-playing-playlist = 从播放列表中播放
 player-playing-album = 从专辑中播放
@@ -76,7 +80,7 @@ player-play-next = 播放下一个
 player-start-radio = 开始广播
 player-go-to-album = 前往相册
 player-go-to-artist = 前往艺术家
-player-sleep-timer = 睡眠定时器
+player-sleep-timer = 睡眠定时
 player-sleep-off = 关闭
 player-sleep-minutes = { $minutes } 分钟
 player-sleep-song-end = 歌曲结束时

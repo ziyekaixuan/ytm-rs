@@ -21,13 +21,20 @@ transfer-sign-in-liked = 登录 Spotify 复制您喜欢的歌曲。
 transfer-estimate = { $count } 曲目的搜索时间：大约 { $time }。你可以继续听。
 transfer-listen-while-running = 您可以在运行时继续收听。
 transfer-pick-playlist = 选择要复制的播放列表。
+transfer-start-batch = 开始 { $count } 次传输
+transfer-batch-destination = 每个播放列表都会获得一个单独的私人播放列表。Spotify 的“喜欢的歌曲”会转到 YouTube Music 的“喜欢的音乐”。
+transfer-batch-sequence = 传输一次进行一个，遇到需要审核的匹配项时会暂停。
+transfer-batch-pending = { $count ->
+    [one] 已排队 1 次传输
+   *[other] 已排队 { $count } 次传输
+    }
 transfer-playlist = 播放列表
 # Spotify's list of the songs you liked, as it shows among your playlists.
 transfer-liked-songs = 喜欢的歌曲
 # The steps' headings, shown in capitals after their number.
-transfer-step-what = 要复制的内容
-transfer-step-where = 保存到哪里？
-transfer-step-new-playlist = 新建 YouTube Music 播放列表
+transfer-step-what = 要复制什么
+transfer-step-where = 它们要去哪里？
+transfer-step-new-playlist = 新的 YouTube Music 播放列表
 transfer-spotify-account = Spotify帐号
 transfer-signed-in-plan = 已登录 · 适用于免费版和高级版
 transfer-signed-in-as = 以 { $name } 身份登录
@@ -36,6 +43,10 @@ transfer-credential-storage-system = 登录信息保存在系统密钥环中；�
 transfer-checking-sign-in = 正在检查您的登录情况...
 transfer-private-sign-in = 喜欢的歌曲和私人播放列表需要。公共播放列表无需它即可工作。
 transfer-sign-in-spotify = 登录 Spotify
+transfer-sp-dc-desc = 在浏览器中粘贴 open.spotify.com 的 sp_dc Cookie。
+transfer-paste-sp-dc = 粘贴 sp_dc Cookie
+transfer-sp-dc-instructions = 在浏览器中打开 open.spotify.com，然后打开开发者工具（F12，Mac 上为 ⌥⌘I）。在“应用”（Firefox 中为“存储”）› Cookie 下，复制 sp_dc 的值。
+transfer-sp-dc-hint = sp_dc Cookie 值
 transfer-dest-liked = 添加到您喜欢的音乐
 transfer-dest-liked-desc = 按 Spotify 的顺序喜欢 YouTube Music 上的每首歌曲。您已经喜欢的歌曲将保持原样。
 transfer-dest-new = 制作新的播放列表
@@ -83,6 +94,7 @@ transfer-back = 返回转移
 transfer-another = 转移另一个
 transfer-open-liked = 打开喜欢的音乐
 transfer-open-playlist = 打开播放列表
+transfer-open-playlist-part = 打开第 { $part } 部分
 transfer-liked = 喜欢
 transfer-added = 已添加
 transfer-already-liked = 已喜欢
@@ -112,7 +124,7 @@ transfer-readding-reason = 再次点赞：YouTube Music 放弃了这些点赞
 # Beside the progress while it looks over Liked Music for likes YouTube Music dropped.
 transfer-checking-liked = 正在检查喜欢的音乐
 # In place of the progress, while likes or unlikes made in the app are still being sent.
-transfer-waiting-for-likes = 正在等待应用中修改的喜欢状态完成
+transfer-waiting-for-likes = 正在等待应用中正在进行的点赞更改完成
 transfer-adding = 添加
 transfer-local-file = 本地文件
 transfer-on-spotify-index = 关于Spotify·{ $current }的{ $total }
@@ -120,6 +132,7 @@ transfer-pick-youtube-match = 在YouTube Music上选择正确的一个
 transfer-choosing-for = 选择匹配
 transfer-views = 浏览次数：{ $count }
 transfer-complete = 传输完成
+transfer-batch-complete = 批量传输完成
 transfer-finished-time = 完成于{ $time }
 transfer-not-added = 未添加
 transfer-sidebar-status = Spotify转：{ $status }
@@ -137,19 +150,23 @@ transfer-review-kept = 保留
 ## Why a transfer stopped, or a playlist link wasn't taken.
 
 # { $error } is what went wrong, as the app or Spotify said it.
-transfer-error-save-sign-in = 无法保存 Spotify 登录：{ $error }
+transfer-error-save-sign-in = 无法保存 Spotify 登录信息：{ $error }
 transfer-error-read-library = 无法读取您的 Spotify 音乐库：{ $error }
-transfer-error-progress-saved = { $error }。您的进度已保存；重试即可从中断处继续。
+transfer-error-progress-saved = { $error }。进度已保存；重试即可从停止处继续。
 transfer-error-account-changed = 已停止：YouTube Music 账号或频道已更改
-transfer-error-liked-signed-out = 请登录 Spotify 以复制您喜欢的歌曲
-transfer-error-not-searched = 无法搜索 { $count } 首歌曲（无网络连接，或 YouTube Music 正在限制请求）
+transfer-error-liked-signed-out = 登录 Spotify 以复制您喜欢的歌曲
+transfer-error-not-searched =
+    { $count ->
+        [one] { $count } 首歌曲无法搜索（无连接，或 YouTube Music 正在限制请求）
+       *[other] { $count } 首歌曲无法搜索（无连接，或 YouTube Music 正在限制请求）
+    }
 transfer-error-none-found = 在 YouTube Music 上未找到任何歌曲
-transfer-error-signed-out = YouTube Music 已退出您的登录；请重新登录后重试
+transfer-error-signed-out = YouTube Music 已将您退出；请重新登录后重试
 transfer-error-create = 创建播放列表失败
-transfer-error-add = 向播放列表添加歌曲失败
+transfer-error-add = 将歌曲添加到播放列表失败
 transfer-error-read-liked = 读取您喜欢的音乐失败
-transfer-error-not-answering = 喜欢歌曲失败：YouTube Music 停止响应
-transfer-error-like = 喜欢歌曲失败
+transfer-error-not-answering = 点赞歌曲失败：YouTube Music 已停止响应
+transfer-error-like = 点赞歌曲失败
 transfer-error-not-spotify-link = 这不是 open.spotify.com 链接
 transfer-error-not-playlist-link = 这不是播放列表链接
 transfer-error-not-spotify-playlist = 这不是 Spotify 播放列表链接
@@ -158,3 +175,62 @@ transfer-error-no-songs = 该 Spotify 播放列表没有歌曲
 transfer-error-library-sign-in = Spotify 未返回您的音乐库；请重新登录 Spotify
 transfer-error-liked-sign-in = Spotify 未返回喜欢的歌曲；请重新登录 Spotify
 transfer-error-expired = 您的 Spotify 登录已过期。请重新登录 Spotify
+
+## Playlists kept in sync with Spotify
+sync-title = 已同步的播放列表
+sync-keep = 保持同步
+sync-keep-desc = 之后在 Spotify 上添加的歌曲也会同步到这里。
+sync-check-now = 立即检查
+sync-open-playlist = 打开播放列表
+sync-stop = 停止同步
+sync-review = 审核
+sync-use-sign-in = 使用当前登录
+sync-other-sign-in = 使用其他 YouTube Music 登录制作
+sync-checking = 正在检查 Spotify…
+sync-up-to-date = 已是最新
+sync-never-checked = 尚未检查
+sync-checked-now = 刚刚检查过
+sync-checked-minutes = { $count } 分钟前检查过
+sync-checked-hours = { $count ->
+    [one] 1 小时前检查过
+   *[other] { $count } 小时前检查过
+}
+sync-checked-days = { $count ->
+    [one] 昨天检查过
+   *[other] { $count } 天前检查过
+}
+sync-added = { $count ->
+    [one] 已添加 1 首歌曲
+   *[other] 已添加 { $count } 首歌曲
+}
+sync-to-review = { $count ->
+    [one] 1 首新歌曲需要查看
+   *[other] { $count } 首新歌曲需要查看
+}
+sync-nothing-to-review = 没有歌曲在等待审核
+sync-error-other-account = 此播放列表是使用其他 YouTube Music 登录同步的
+sync-paused-sign-in = 已暂停 · 请重新登录 Spotify
+sync-unreadable = 无法读取：该 Spotify 播放列表已被删除或设为私人
+sync-playlist-gone = YouTube Music 播放列表已被删除
+sync-needs-you = 需要查看
+sync-notice = { $count ->
+    [one] 已向 { $name } 添加 1 首歌曲
+   *[other] 已向 { $name } 添加 { $count } 首歌曲
+}
+sync-auto = 检查已同步的播放列表
+sync-auto-desc = 应用打开时，会在 Spotify 上查找新歌曲。
+sync-auto-off = 关闭
+sync-auto-start = 应用启动时
+sync-auto-hours = 每 6 小时
+sync-remove = 删除在 Spotify 上删除的歌曲
+sync-removed = { $count ->
+    [one] 已删除 1 首歌曲
+   *[other] 已删除 { $count } 首歌曲
+}
+sync-notice-removed = { $count ->
+    [one] 已从 { $name } 删除 1 首歌曲
+   *[other] 已从 { $name } 删除 { $count } 首歌曲
+}
+sync-error-empty = Spotify 返回了一个空播放列表，因此未删除任何内容
+sync-error-remove = 无法从 YouTube Music 播放列表中删除歌曲
+sync-tag = 从 Spotify 同步

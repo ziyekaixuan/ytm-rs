@@ -19,3 +19,7 @@ extra-shortcuts-blocked = 系统不允许ytm-rs设置快捷方式。
 extra-unavailable-here = 此处不可用
 extra-shortcut-app-conflict = 另一个应用程序可能正在使用此
 extra-reset = 重置
+extra-shortcut-clear = 清除
+extra-shortcuts-on = 使用系统级快捷键
+extra-shortcuts-focused = 仅当此窗口位于最前方时
+extra-shortcuts-focused-desc = 当其他应用位于最前方时，这些按键会交给该应用。显示或隐藏窗口仍可使用。

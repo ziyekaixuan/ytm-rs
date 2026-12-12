@@ -32,7 +32,7 @@ dialog-invite-instructions = 将链接发送给您要添加的人员。他们从
 dialog-invites-off = 新合作者无法加入。打开允许新协作者使用邀请链接。
 dialog-collaborators = 合作者
 dialog-no-collaborators = 尚未有人加入。
-dialog-no-credits = YouTube Music 没有此内容的制作信息。只有歌曲有，视频没有。
+dialog-no-credits = YouTube Music 没有这首的制作信息。只有歌曲有，视频没有。
 dialog-credits-failed = 无法加载制作信息。
 dialog-delete-playlist-body = “{ $title }”将从您的 YouTube Music 库中删除。这无法撤消。
 dialog-delete-upload-body = “{ $title }”已从您上传的 YouTube Music 中删除。这无法撤消。
@@ -54,3 +54,8 @@ dialog-add-duplicates-body =
     }
 dialog-add-anyway = 仍然添加
 dialog-skip-duplicates = 跳过重复
+
+dialog-export-playlist = 导出播放列表
+dialog-export-csv = 保存为 CSV…
+dialog-export-json = 保存为 JSON…
+dialog-export-extension = 此格式使用 .{ $extension } 文件扩展名。
